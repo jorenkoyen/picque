@@ -9,4 +9,7 @@ require (
 	github.com/jorenkoyen/go-logger v0.0.4
 )
 
-require golang.org/x/image v0.30.0 // indirect
+require (
+	github.com/magiconair/properties v1.8.10 // indirect
+	golang.org/x/image v0.30.0 // indirect
+)

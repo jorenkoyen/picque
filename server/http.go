@@ -32,6 +32,7 @@ func NewServer(staticDir string, uploadService *service.UploadService) *Server {
 		uploadService: uploadService,
 	}
 
+	s.logger.Tracef("Serving web files from directory=%s", staticDir)
 	s.mux.Handle("/", s.handleServeStatic)
 	s.mux.Handle("POST /api/upload", s.handleUploadFile)
 	s.mux.Handle("GET /api/images/{filename}", s.handleGetImage)

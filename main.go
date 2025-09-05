@@ -13,8 +13,8 @@ import (
 	"github.com/jorenkoyen/picque/service"
 )
 
-func run(ctx context.Context) error {
-	config := ParseConfig()
+func run(ctx context.Context, args []string) error {
+	config := ParseConfig(args)
 
 	configureLogger(config)
 
@@ -54,7 +54,7 @@ func main() {
 		syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	if err := run(ctx); err != nil {
+	if err := run(ctx, os.Args[1:]); err != nil {
 		fmt.Println(err.Error())
 		os.Exit(1)
 	}
