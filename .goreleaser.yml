@@ -1,0 +1,51 @@
+project_name: picque
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+    - go vet ./...
+    - npm --prefix=web run build
+
+builds:
+  - id: picque
+    main: .
+    binary: picque
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - arm64
+      - amd64
+    ldflags:
+      - -s -w -X main.Version={{.ShortCommit}}
+
+snapshot:
+  version_template: "0.1.{{.ShortCommit}}"
+
+nfpms:
+  - id: picque
+    package_name: picque
+    file_name_template: "{{.ProjectName}}_{{.Os}}_{{.Arch}}"
+    maintainer: Joren Koyen <joren@dsync.io>
+    description: A lightweight web app for events that lets guests easily upload and share photos in real time
+    license: MIT
+    formats:
+      - deb
+    bindir: /usr/local/bin
+    scripts:
+      postinstall: etc/postinstall.sh
+    contents:
+      - src: etc/picque.service
+        dst: /etc/systemd/system/picque.service
+      - src: etc/config.properties
+        dst: /etc/picque/config.properties
+        type: config|noreplace
+      - src: web/dist
+        dst: /opt/picque/web
+        type: tree
+        file_info:
+          mode: 0755
+          owner: picque
+          group: picque

@@ -1,0 +1,15 @@
+[Unit]
+Description=Picque Image Upload & Gallery Service
+After=network.target
+
+[Service]
+Type=simple
+User=picque
+Group=picque
+ExecStart=/usr/local/bin/picque
+Restart=on-failure
+RestartSec=5s
+WorkingDirectory=/opt/picque
+
+[Install]
+WantedBy=multi-user.target

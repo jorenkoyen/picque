@@ -8,15 +8,14 @@ import (
 	"io"
 	"time"
 
-	"github.com/chai2010/webp"
+	"github.com/HugoSmits86/nativewebp"
 	"github.com/disintegration/imaging"
 	"github.com/jorenkoyen/go-logger"
 	"github.com/jorenkoyen/go-logger/log"
 )
 
 const (
-	MaxImageDimension = 1080 // max width or height
-	WebPQuality       = 80.0 // WebP compression quality
+	MaxImageDimension = 550 // max width or height
 )
 
 type ImageProcessor struct {
@@ -84,7 +83,7 @@ func (ip *ImageProcessor) handle(ctx context.Context, target string) (io.Reader,
 	img = ip.resize(img, MaxImageDimension)
 
 	// encode using webp
-	return ip.encode(img, WebPQuality)
+	return ip.encode(img)
 }
 
 func (ip *ImageProcessor) resize(img image.Image, maxDim int) image.Image {
@@ -108,15 +107,11 @@ func (ip *ImageProcessor) resize(img image.Image, maxDim int) image.Image {
 	return imaging.Resize(img, newWidth, newHeight, imaging.Lanczos)
 }
 
-func (ip *ImageProcessor) encode(img image.Image, quality float32) (io.Reader, error) {
+func (ip *ImageProcessor) encode(img image.Image) (io.Reader, error) {
 	var buf bytes.Buffer
-	opts := &webp.Options{
-		Lossless: false,
-		Quality:  quality,
-	}
-
-	if err := webp.Encode(&buf, img, opts); err != nil {
-		return nil, fmt.Errorf("failed to encode using webp: %w", err)
+	opts := &nativewebp.Options{}
+	if err := nativewebp.Encode(&buf, img, opts); err != nil {
+		return nil, fmt.Errorf("failed to encode webp: %w", err)
 	}
 
 	return &buf, nil
